@@ -81,7 +81,7 @@ function openC(idx){
   const prevIdx=(idx-1+list.length)%list.length;
   const nextIdx=(idx+1)%list.length;
   const imgSrc=c.imageUrl||c.imagePath||'';
-  const verifyHref=c.verificationUrl||c.verifyUrl||LI_URL;
+  const verifyHref=c.verificationUrl||c.verifyUrl||'';
   const catPair=typeof CATS!=='undefined'?CATS.find(k=>k[0]===c.category):null;
   const eyebrowText=catPair?`${catPair[1]}${c.featured?' · ★ Featured':''}`:c.issuer;
 
@@ -93,7 +93,7 @@ function openC(idx){
     `<div class="md-actions">`+
       `<button type="button" class="btn s" onclick="openC(${prevIdx})" aria-label="Previous certificate"><i data-lucide="chevron-left" width="16"></i>Prev</button>`+
       `<button type="button" class="btn s" onclick="openC(${nextIdx})" aria-label="Next certificate">Next<i data-lucide="chevron-right" width="16"></i></button>`+
-      `<a class="btn p md-actions-end" href="${esc(verifyHref)}" target="_blank" rel="noopener noreferrer">Verify Credential ↗</a>`+
+      (verifyHref?`<a class="btn p md-actions-end" href="${esc(verifyHref)}" target="_blank" rel="noopener noreferrer">Verify Credential ↗</a>`:'')+
     `</div>`,
     k=>{
       if(k==='ArrowLeft')openC(prevIdx);
@@ -110,7 +110,7 @@ function CertImage({cert}){
 
   React.useEffect(()=>{setStatus(src?'loading':'error')},[src]);
 
-  return h('div',{className:'ph'},
+  return h('div',{className:`ph${status==='ok'?' ph-loaded':''}`},
     h('div',{className:'ph-empty'},
       h(LucideIcon,{name:'award',size:34}),
       h('b',null,cert.title),
@@ -185,7 +185,7 @@ function CertificatesShowcaseSection(){
     }
   };
 
-  const verifyUrl=selectedCert?(selectedCert.verificationUrl||selectedCert.verifyUrl||LI_URL):LI_URL;
+  const verifyUrl=selectedCert?(selectedCert.verificationUrl||selectedCert.verifyUrl||''):'';
   const catPair=selectedCert&&typeof CATS!=='undefined'?CATS.find(k=>k[0]===selectedCert.category):null;
   const eyebrowLabel=selectedCert?(catPair?`${catPair[1]}${selectedCert.featured?' · ★ Featured':''}`:selectedCert.issuer):'';
 
@@ -277,12 +277,14 @@ function CertificatesShowcaseSection(){
                       'aria-label':'Next certificate'
                     },'Next',h(LucideIcon,{name:'arrow-right',size:15}))
                   ),
-                  h('a',{
-                    className:'btn p cert-verify-cta',
-                    href:verifyUrl,
-                    target:'_blank',
-                    rel:'noopener noreferrer'
-                  },'Verify Credential ↗')
+                  verifyUrl
+                    ?h('a',{
+                        className:'btn p cert-verify-cta',
+                        href:verifyUrl,
+                        target:'_blank',
+                        rel:'noopener noreferrer'
+                      },'Verify Credential ↗')
+                    :null
                 )
               )
             )
